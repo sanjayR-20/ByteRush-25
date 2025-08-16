@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Built by a "100+ years experienced" UI/UX mind 😉 -->
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#0b0f1a"/>
+  <meta name="description" content="ByteRush'25 — Hackathon landing page for Kongu Engineering College, IT Association. Animated, responsive, and blazing fast." />
+  <title>ByteRush'25 • Kongu Engineering College • IT Association</title>
+  <style>
+    :root {
+      --bg-1: #0b0f1a;     /* deep space */
+      --bg-2: #0e1530;     /* midnight indigo */
+      --pri:  #7c5cff;     /* neon violet */
+      --sec:  #35ffe3;     /* aqua mint */
+      --acc:  #ffd166;     /* warm accent */
+      --txt:  #e6e9f2;     /* soft white */
+      --muted:#9aa5c3;     /* slate */
+      --card:#101735cc;    /* glass */
+      --glass:#10173580;   /* lighter glass */
+      --shadow: 0 20px 60px rgba(0,0,0,.45), 0 8px 20px rgba(0,0,0,.25);
+    }
+
+    /* Reset & base */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100vh; margin: 0; padding: 0; overflow: hidden; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, "Helvetica Neue", Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--txt); background: radial-gradient(1200px 800px at 70% 20%, #172246 0%, var(--bg-2) 35%, var(--bg-1) 100%);
+      accent-color: var(--pri);
+      animation: bgPulse 14s ease-in-out infinite alternate;
+      display: flex;
+      flex-direction: column;
+    }
+    @keyframes bgPulse {
+      0% { filter: hue-rotate(0deg) saturate(1); }
+      100% { filter: hue-rotate(10deg) saturate(1.15); }
+    }
+
+    /* Particle canvas behind everything */
+    #space {
+      position: fixed; inset: 0; z-index: -2; display: block;
+      background: linear-gradient(180deg, transparent, rgba(0,0,0,.25));
+    }
+
+    /* Subtle grid overlay */
+    .grid-overlay { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: .06; background:
+      linear-gradient(to right, rgba(255,255,255,.15) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(to bottom, rgba(255,255,255,.15) 1px, transparent 1px) 0 0/40px 40px;
+    }
+
+    /* Top announcement bar */
+    .topbar {
+      display: flex; justify-content: center; align-items: center; gap: .6rem;
+      padding: .4rem .6rem; backdrop-filter: blur(8px);
+      background: linear-gradient(90deg, #141b33cc, #0f1830cc);
+      border-bottom: 1px solid rgba(124,92,255,.25);
+      text-shadow: 0 0 12px rgba(53,255,227,.3);
+      box-shadow: 0 10px 30px rgba(0,0,0,.25);
+      font-weight: 700; letter-spacing: .2px;
+      font-size: clamp(0.75rem, 2.5vw, 0.9rem);
+      flex-shrink: 0;
+    }
+    .topbar .pulse-dot { 
+      width: 6px; height: 6px; border-radius: 999px; background: var(--sec); 
+      box-shadow: 0 0 18px var(--sec), 0 0 6px var(--sec);
+      animation: ping 1.4s infinite; flex-shrink: 0;
+    }
+    @keyframes ping { 0% { transform: scale(.8); opacity: .9; } 80% { transform: scale(1.6); opacity: .15; } 100% { transform: scale(1); opacity: .9; } }
+
+    /* Main container */
+    .main-container {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: clamp(0.5rem, 2vw, 1rem);
+      max-height: calc(100vh - 60px); /* Subtract topbar height */
+      overflow: hidden;
+    }
+
+    /* Header cluster */
+    .site-header { 
+      text-align: center; 
+      flex-shrink: 0;
+      padding-bottom: clamp(0.5rem, 2vh, 1rem);
+    }
+    
+    .college {
+      font-size: clamp(2.2rem, 2.2vw, 0.9rem);
+      text-transform: uppercase; letter-spacing: 1.5px; color: var(--muted);
+      opacity: .95; margin-bottom: .2rem;
+    }
+    .assoc { 
+      font-size: clamp(1.3rem, 2.4vw, 0.95rem); font-weight: 700; opacity: .95;
+      color: #c7d2ff; letter-spacing: 0.8px;
+      text-shadow: 0 0 22px rgba(124,92,255,.45);
+    }
+
+    .event-name {
+      margin: clamp(0.5rem, 1.5vh, 1rem) 0; font-weight: 900; line-height: 1.05;
+      font-size: clamp(2rem, 12vw, 3.5rem);
+      letter-spacing: 1px;
+      background: linear-gradient(90deg, var(--sec), var(--pri), var(--acc));
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      filter: drop-shadow(0 10px 20px rgba(124,92,255,.25));
+      position: relative; display: inline-block;
+    }
+    .event-name .cursor { 
+      display: inline-block; width: .085em; height: .9em; 
+      background: currentColor; vertical-align: -.08em; margin-left: 2px; 
+      animation: blink .9s steps(1) infinite; 
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    .tagline { 
+      color: var(--muted); 
+      font-size: clamp(0.75rem, 2.2vw, 0.9rem); 
+      margin-bottom: clamp(0.3rem, 1vh, 0.6rem);
+    }
+
+    /* Callout ribbon */
+    .callout {
+      margin: 0 auto clamp(0.5rem, 1.5vh, 1rem); width: fit-content; 
+      padding: .4rem .7rem; border-radius: 999px;
+      background: linear-gradient(90deg, rgba(53,255,227,.15), rgba(124,92,255,.15));
+      border: 1px solid rgba(124,92,255,.35);
+      box-shadow: var(--shadow);
+      text-shadow: 0 0 12px rgba(53,255,227,.35);
+      animation: bob 3.2s ease-in-out infinite;
+      font-size: clamp(0.7rem, 2vw, 0.85rem);
+    }
+    @keyframes bob { 0%,100%{ transform: translateY(0); } 50% { transform: translateY(-4px); } }
+
+    /* Cards container */
+    .cards-container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0; /* Important for flex child */
+    }
+
+    /* Cards */
+    .grid { 
+      display: grid; 
+      grid-template-columns: 1fr;
+      gap: clamp(0.8rem, 2vh, 1.2rem); 
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Desktop: 2 columns if screen is wide enough */
+    @media (min-width: 768px) and (min-height: 600px) {
+      .grid { 
+        grid-template-columns: repeat(2, 1fr);
+        max-width: 800px;
+        gap: clamp(1rem, 2vw, 1.5rem);
+      }
+    }
+
+    .card {
+      position: relative; 
+      padding: clamp(0.8rem, 2.5vw, 1.2rem); 
+      border-radius: 16px; 
+      background: radial-gradient(120% 120% at 100% 0%, rgba(124,92,255,.12), transparent 40%),
+                  radial-gradient(120% 120% at 0% 100%, rgba(53,255,227,.12), transparent 40%),
+                  var(--card);
+      border: 1px solid rgba(124,92,255,.25); 
+      box-shadow: var(--shadow);
+      overflow: hidden; 
+      transform-style: preserve-3d; 
+      transition: transform .25s ease, border-color .25s ease, background .25s ease; 
+      cursor: pointer;
+      backdrop-filter: blur(6px);
+      display: flex;
+      flex-direction: column;
+      min-height: clamp(140px, 20vh, 180px);
+    }
+    
+    .card::after { 
+      content: ""; position: absolute; inset: -2px; border-radius: 18px; 
+      pointer-events: none; 
+      background: conic-gradient(from 180deg at 50% 50%, transparent 0deg, rgba(124,92,255,.45) 90deg, rgba(53,255,227,.45) 180deg, rgba(255,209,102,.35) 270deg, transparent 360deg); 
+      filter: blur(24px); opacity: .18; 
+    }
+    .card:hover { border-color: rgba(53,255,227,.6); }
+
+    .eyebrow { 
+      font-size: clamp(0.6rem, 1.8vw, 0.7rem); 
+      letter-spacing: 1.5px; text-transform: uppercase; 
+      color: var(--muted); margin-bottom: 4px; 
+    }
+    .title { 
+      font-size: clamp(0.9rem, 2.8vw, 1.1rem); 
+      font-weight: 800; margin: 0 0 6px; 
+      line-height: 1.2;
+    }
+    .desc { 
+      color: #cbd5f7; line-height: 1.4; 
+      margin-bottom: auto;
+      font-size: clamp(0.75rem, 2.2vw, 0.85rem);
+      flex: 1;
+    }
+
+    .actions { 
+      display: flex; 
+      flex-direction: column;
+      gap: 8px;
+      align-items: stretch; 
+      margin-top: clamp(0.5rem, 1.5vh, 0.8rem);
+    }
+
+    /* Mobile: Stack button and meta vertically */
+    @media (min-width: 400px) {
+      .actions { 
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+    }
+
+    a.btn {
+      --_pad: clamp(0.6rem, 2vw, 0.8rem) clamp(0.8rem, 2.5vw, 1rem); 
+      --_rad: 12px; --_glow: 0 0 24px rgba(124,92,255,.7);
+      display: inline-flex; align-items: center; justify-content: center; 
+      gap: .4rem; text-decoration: none; font-weight: 800;
+      background: linear-gradient(180deg, rgba(124,92,255,.2), rgba(53,255,227,.2));
+      border: 1px solid rgba(124,92,255,.5); color: var(--txt); 
+      padding: var(--_pad); border-radius: var(--_rad);
+      position: relative; overflow: hidden; 
+      box-shadow: 0 6px 24px rgba(0,0,0,.35);
+      transform: translateZ(30px); 
+      transition: transform .18s ease, box-shadow .2s ease, border-color .2s ease;
+      font-size: clamp(0.75rem, 2.2vw, 0.85rem);
+      flex-shrink: 0;
+    }
+    a.btn:hover { 
+      transform: translateZ(36px) translateY(-2px); 
+      border-color: rgba(53,255,227,.7); 
+      box-shadow: 0 10px 30px rgba(53,255,227,.25), var(--_glow); 
+    }
+    .btn .ripple { 
+      position: absolute; border-radius: 50%; transform: scale(0); 
+      animation: ripple .6s linear; background: rgba(255,255,255,.25); 
+    }
+    @keyframes ripple { to { transform: scale(4); opacity: 0; } }
+
+    .meta { 
+      font-size: clamp(0.65rem, 1.8vw, 0.75rem); 
+      color: var(--muted); opacity: .9; 
+      text-align: center;
+    }
+
+    @media (min-width: 400px) {
+      .meta {
+        text-align: left;
+      }
+    }
+
+    /* Grab opportunity floating badge */
+    .float-badge {
+      position: fixed; right: 12px; bottom: 12px; z-index: 10; 
+      padding: .5rem .7rem; border-radius: 12px;
+      background: linear-gradient(90deg, rgba(53,255,227,.18), rgba(124,92,255,.18));
+      border: 1px solid rgba(124,92,255,.35); 
+      box-shadow: var(--shadow); backdrop-filter: blur(6px);
+      animation: pulse 2.8s ease-in-out infinite;
+      font-size: clamp(0.65rem, 1.8vw, 0.75rem);
+      max-width: calc(100vw - 24px);
+    }
+    @keyframes pulse { 
+      0%,100%{ box-shadow: 0 20px 50px rgba(53,255,227,.12), var(--shadow);} 
+      50%{ box-shadow: 0 30px 60px rgba(124,92,255,.25), var(--shadow);} 
+    }
+
+    /* Hide float badge on very small screens */
+    @media (max-height: 500px) {
+      .float-badge {
+        display: none;
+      }
+    }
+
+    /* Preloader */
+    .preloader { 
+      position: fixed; inset: 0; display: grid; place-items: center; 
+      background: radial-gradient(1000px 700px at 50% 30%, #111a3a 0%, var(--bg-2) 40%, #0a0f1b 100%); 
+      z-index: 100; transition: opacity .5s ease, visibility .5s ease; 
+    }
+    .preloader[hidden] { opacity: 0; visibility: hidden; }
+    .loader {
+      width: clamp(60px, 15vw, 86px); 
+      height: clamp(60px, 15vw, 86px); 
+      border-radius: 999px; 
+      border: 3px solid rgba(124,92,255,.25); 
+      border-top-color: var(--sec);
+      animation: spin 1s linear infinite; 
+      filter: drop-shadow(0 0 14px rgba(53,255,227,.5));
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-copy { 
+      margin-top: 16px; color: #cbd5f7; font-weight: 700; 
+      letter-spacing: .4px; text-align: center; 
+      font-size: clamp(0.8rem, 2.5vw, 0.9rem);
+    }
+
+    /* Section reveal */
+    .reveal { 
+      opacity: 0; transform: translateY(12px) scale(.98); 
+      filter: saturate(.6); 
+      transition: all .7s cubic-bezier(.2,.6,.2,1); 
+    }
+    .reveal.in-view { opacity: 1; transform: none; filter: none; }
+
+    /* Accessibility: reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; transition: none !important; }
+    }
+
+    /* Ultra-small screens adjustments */
+    @media (max-height: 400px) {
+      .main-container {
+        padding: 0.3rem;
+      }
+      .site-header {
+        padding-bottom: 0.3rem;
+      }
+      .callout {
+        display: none;
+      }
+      .card {
+        min-height: 100px;
+        padding: 0.6rem;
+      }
+    }
+
+    /* Landscape phones */
+    @media (max-height: 500px) and (orientation: landscape) {
+      .topbar {
+        padding: 0.2rem 0.4rem;
+        font-size: 0.7rem;
+      }
+      .main-container {
+        max-height: calc(100vh - 40px);
+      }
+      .event-name {
+        margin: 0.3rem 0;
+      }
+      .callout {
+        margin-bottom: 0.3rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="space" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+
+  <!-- Preloader -->
+  <div class="preloader" id="preloader" role="status" aria-live="polite" aria-label="Loading">
+    <div>
+      <div class="loader" aria-hidden="true"></div>
+      <div class="loading-copy">Launching <strong>ByteRush'25</strong><span id="dots">●●●</span></div>
+    </div>
+  </div>
+
+  <!-- Announcement -->
+  <div class="topbar">
+    <span class="pulse-dot" aria-hidden="true"></span>
+    <span>Only <strong>50 slots available</strong> for each year</span>
+  </div>
+
+  <div class="main-container">
+    <header class="site-header reveal">
+      <div class="college">Kongu Engineering College</div>
+      <div class="assoc">Information Technology Association</div>
+
+      <h1 class="event-name" aria-label="ByteRush Twenty Five" id="eventName">ByteRush'25<span class="cursor" aria-hidden="true"></span></h1>
+      <div class="tagline">Innovate • Build • Rush the Bytes ⚡</div>
+      <div class="callout" role="note"><strong>Grab the opportunity soon</strong></div>
+    </header>
+
+    <div class="cards-container">
+      <main class="reveal" id="main">
+        <section class="grid" aria-label="Registration options">
+          <!-- Second Year Card -->
+          <article class="card" data-tilt>
+            <div class="eyebrow">Year • 2nd</div>
+            <h2 class="title">Second Year Registration</h2>
+            <p class="desc">Secure your spot for <strong>ByteRush'25</strong>. Enter the competition now.</p>
+            <div class="actions">
+              <!-- Replace the # with your actual form URL -->
+              <a class="btn" href="https://forms.gle/bLBUyPRwRhfuYUHs9" target="_blank" rel="noopener" data-ripple>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Register Now
+              </a>
+              <span class="meta">50 seats • First-come-first-serve</span>
+            </div>
+          </article>
+
+          <!-- Third Year Card -->
+          <article class="card" data-tilt>
+            <div class="eyebrow">Year • 3rd</div>
+            <h2 class="title">Third Year Registration</h2>
+            <p class="desc">Join the challenge and get ready for placements.</p>
+            <div class="actions">
+              <!-- Replace the # with your actual form URL -->
+              <a class="btn" href="https://forms.gle/reGbE6cvVnERKyqG8" target="_blank" rel="noopener" data-ripple>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+                Register Now
+              </a>
+              <span class="meta">50 seats • First-come-first-serve</span>
+            </div>
+          </article>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Floating badge -->
+  <div class="float-badge" role="complementary">
+    <div class="" role="note">⚑ For queries contact <a style="text-decoration: underline; color: #FFF;" href="tel:8825503860">Immanuvel</a></div>
+  </div>
+
+  <script>
+    /* =====================
+       Particle Space BG
+       ===================== */
+    (function() {
+      const c = document.getElementById('space');
+      const ctx = c.getContext('2d');
+      const DPR = Math.min(window.devicePixelRatio || 1, 2);
+      let W, H, stars = [];
+
+      function resize() {
+        W = c.width = Math.floor(window.innerWidth * DPR);
+        H = c.height = Math.floor(window.innerHeight * DPR);
+        makeStars(); // Recreate stars on resize for better distribution
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      function makeStars(n = window.innerWidth < 768 ? 60 : 90) {
+        stars = Array.from({ length: n }, () => ({
+          x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.8 + .2,
+          sp: .2 + Math.random() * .8, hue: 180 + Math.random() * 80
+        }));
+      }
+
+      function tick(t) {
+        ctx.clearRect(0, 0, W, H);
+        for (const s of stars) {
+          s.y += s.sp; s.x += Math.sin((s.y + t * .05) * .002) * .3;
+          if (s.y > H) { s.y = -10; s.x = Math.random() * W; }
+          const g = ctx.createRadialGradient(s.x, s.y, 0, s.x, s.y, s.r * 6);
+          g.addColorStop(0, `hsla(${s.hue}, 100%, 70%, .9)`);
+          g.addColorStop(1, 'hsla(0,0%,0%,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r * 6, 0, Math.PI * 2); ctx.fill();
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+
+    /* =====================
+       Preloader + typing
+       ===================== */
+    (function(){
+      const pre = document.getElementById('preloader');
+      const dots = document.getElementById('dots');
+      let d = 0; setInterval(()=>{ dots.textContent = '•'.repeat((d++ % 3) + 1); }, 300);
+      window.addEventListener('load', () => { setTimeout(()=> pre.setAttribute('hidden',''), 2500); });
+
+      // Typewriter for event name (progressive reveal of apostrophe 25)
+      const nameEl = document.getElementById('eventName');
+      const full = "ByteRush'25";
+      let i = 0; const iv = setInterval(()=>{
+        nameEl.firstChild.nodeValue = full.slice(0, i++);
+        if (i > full.length) clearInterval(iv);
+      }, 100);
+    })();
+
+    /* =====================
+       Ripple effect buttons
+       ===================== */
+    document.querySelectorAll('[data-ripple]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const r = document.createElement('span');
+        r.className = 'ripple';
+        const rect = btn.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        r.style.width = r.style.height = size + 'px';
+        r.style.left = (e.clientX - rect.left - size/2) + 'px';
+        r.style.top = (e.clientY - rect.top - size/2) + 'px';
+        btn.appendChild(r);
+        setTimeout(()=> r.remove(), 600);
+      });
+    });
+
+    /* =====================
+       Tilt on cards (disabled on mobile for better performance)
+       ===================== */
+    if (window.innerWidth > 768) {
+      const tiltCards = document.querySelectorAll('[data-tilt]');
+      tiltCards.forEach(card => {
+        const damp = 12, resetDelay = 120;
+        card.addEventListener('mousemove', (e) => {
+          const r = card.getBoundingClientRect();
+          const cx = e.clientX - r.left; const cy = e.clientY - r.top;
+          const rx = ((cy - r.height/2) / (r.height/2)) * -damp;
+          const ry = ((cx - r.width/2) / (r.width/2)) * damp;
+          card.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(0)`;
+        });
+        ['mouseleave','blur'].forEach(ev => card.addEventListener(ev, ()=>{
+          card.style.transform = 'rotateX(0) rotateY(0)';
+        }));
+      });
+    }
+
+    /* =====================
+       Reveal on view
+       ===================== */
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('in-view'); });
+    }, { threshold: .16 });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+    console.log('✨ ByteRush\'25 - Fully responsive and fits in 100vh!');
+  </script>
+</body>
+</html>
